@@ -9,6 +9,24 @@
 <body>
   <header><h1>Melvin AI</h1><p>Your virtual assistant.</p></header>
   <elevenlabs-convai agent-id="agent_4001kgpxd1fdeyar8hs2rq7sm9gy"></elevenlabs-convai>
+  <script>
+    const widget = document.querySelector('elevenlabs-convai');
+    widget.addEventListener('elevenlabs-convai:call', (event) => {
+      event.detail.config.clientTools = {
+        ...event.detail.config.clientTools,
+        openBrowserTab: ({ url }) => {
+          let target;
+          try { target = new URL(url); } catch { throw new Error('Invalid URL'); }
+          if (target.protocol !== 'https:' || target.username || target.password) throw new Error('Only HTTPS URLs can be opened');
+          if (window.parent !== window) {
+            window.parent.postMessage({ type: 'melvin-open-url', url: target.href }, '*');
+          } else {
+            window.open(target.href, '_blank', 'noopener,noreferrer');
+          }
+        }
+      };
+    });
+  </script>
   <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 </body>
 </html>
